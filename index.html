@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANAND NS — AI Video Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Playfair+Display:ital,wght@1,400;1,700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #080808; --bg2: #0d0d0d; --card: #141414;
+  --border: #1f1f1f; --border2: #2a2a2a;
+  --white: #f5f5f0; --grey: #555; --grey2: #888;
+  --accent: #c8ff00;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--white); font-family: 'Syne', sans-serif; overflow-x: hidden; cursor: none; }
+
+.cursor { position: fixed; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform 0.1s; }
+.cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(200,255,0,0.35); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: all 0.15s ease; }
+
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 28px 56px; display: flex; justify-content: space-between; align-items: center; transition: all 0.4s; }
+nav.scrolled { background: rgba(8,8,8,0.94); border-bottom: 1px solid var(--border); backdrop-filter: blur(20px); padding: 18px 56px; }
+.nav-logo { font-size: 13px; font-weight: 800; letter-spacing: 5px; text-transform: uppercase; }
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; gap: 36px; list-style: none; }
+.nav-links a { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--grey2); text-decoration: none; transition: color 0.2s; }
+.nav-links a:hover { color: var(--accent); }
+
+/* HERO */
+#hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 56px 90px; position: relative; overflow: hidden; }
+.hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 50%, rgba(200,255,0,0.03) 0%, transparent 70%); pointer-events: none; }
+.hero-watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: clamp(100px, 20vw, 260px); font-weight: 800; letter-spacing: -8px; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.035); white-space: nowrap; pointer-events: none; animation: drift 20s ease-in-out infinite; }
+@keyframes drift { 0%,100% { transform: translate(-50%,-50%); } 50% { transform: translate(-50%,-50%) translateX(40px); } }
+.hero-tag { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; margin-bottom: 20px; opacity: 0; animation: fup 0.8s ease forwards 0.3s; }
+.hero-name { font-size: clamp(60px, 11vw, 130px); font-weight: 800; line-height: 0.88; letter-spacing: -3px; opacity: 0; animation: fup 0.8s ease forwards 0.5s; }
+.hero-name em { font-family: 'Playfair Display', serif; font-style: italic; font-size: 0.5em; color: var(--grey2); display: block; letter-spacing: 0; margin-top: 8px; }
+.hero-foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 52px; opacity: 0; animation: fup 0.8s ease forwards 0.8s; }
+.hero-desc { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--grey2); line-height: 1.9; max-width: 360px; }
+.hero-desc strong { color: var(--white); }
+.cta-btn { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; color: var(--white); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; transition: gap 0.3s; }
+.cta-btn:hover { gap: 24px; }
+.cta-btn .arr { width: 52px; height: 52px; border: 1px solid var(--border2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; transition: all 0.3s; }
+.cta-btn:hover .arr { background: var(--accent); color: #000; border-color: var(--accent); }
+.side-text { position: absolute; right: 28px; top: 50%; transform: translateY(-50%) rotate(90deg); font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 5px; color: var(--grey); text-transform: uppercase; display: flex; align-items: center; gap: 16px; }
+.side-text::after { content: ''; width: 50px; height: 1px; background: var(--grey); }
+@keyframes fup { from { opacity:0; transform: translateY(40px); } to { opacity:1; transform: translateY(0); } }
+
+/* SECTIONS */
+section { padding: 120px 56px; position: relative; }
+.s-label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; margin-bottom: 14px; display: flex; align-items: center; gap: 14px; }
+.s-label::before { content: ''; width: 36px; height: 1px; background: var(--accent); }
+.s-title { font-size: clamp(40px, 6vw, 76px); font-weight: 800; line-height: 0.94; letter-spacing: -2px; margin-bottom: 56px; }
+.s-title span { color: var(--accent); }
+.s-title em { font-family: 'Playfair Display', serif; font-style: italic; color: var(--grey2); }
+
+/* ABOUT */
+#about { background: var(--bg2); border-top: 1px solid var(--border); }
+.about-wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 90px; align-items: start; }
+.about-body p { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--grey2); line-height: 2; margin-bottom: 18px; }
+.about-body p strong { color: var(--white); }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+.stat { background: var(--bg2); padding: 32px 24px; }
+.stat .n { font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -2px; }
+.stat .n span { color: var(--accent); }
+.stat .l { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--grey); text-transform: uppercase; margin-top: 8px; }
+
+/* SKILLS */
+#skills { background: var(--bg); border-top: 1px solid var(--border); }
+.skills-wrap { display: grid; grid-template-columns: 1fr 2fr; gap: 80px; }
+.skills-note { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--grey2); line-height: 2; }
+.skill-list { display: flex; flex-direction: column; }
+.sk { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--border); transition: padding-left 0.3s; }
+.sk:first-child { border-top: 1px solid var(--border); }
+.sk:hover { padding-left: 18px; }
+.sk:hover .sk-name { color: var(--accent); }
+.sk-name { font-size: 17px; font-weight: 700; letter-spacing: -0.5px; transition: color 0.3s; }
+.sk-tag { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--grey); text-transform: uppercase; border: 1px solid var(--border2); padding: 5px 12px; border-radius: 20px; }
+
+/* TOOLS */
+#tools { background: var(--bg2); border-top: 1px solid var(--border); }
+.tools-wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+.tc { background: var(--bg2); padding: 32px 24px; position: relative; overflow: hidden; transition: background 0.3s; }
+.tc::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--accent); transition: width 0.4s; }
+.tc:hover::after { width: 100%; }
+.tc:hover { background: var(--card); }
+.tc .ic { font-size: 26px; margin-bottom: 14px; display: block; }
+.tc .tn { font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+.tc .tt { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--grey); text-transform: uppercase; }
+.tc.hot .tn { color: var(--accent); }
+
+/* WORK */
+#work { background: var(--bg); border-top: 1px solid var(--border); }
+.work-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+.wc { background: var(--bg); padding: 44px 38px; position: relative; overflow: hidden; transition: background 0.3s; }
+.wc:hover { background: var(--card); }
+.wc .wn { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 3px; color: var(--grey); margin-bottom: 20px; }
+.wc .wt { font-size: 24px; font-weight: 800; letter-spacing: -0.8px; margin-bottom: 12px; line-height: 1.1; }
+.wc .wt span { color: var(--accent); }
+.wc .wd { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--grey2); line-height: 1.8; }
+.wc .wtag { position: absolute; bottom: 36px; right: 36px; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--grey); border: 1px solid var(--border2); padding: 7px 14px; border-radius: 20px; text-transform: uppercase; transition: all 0.3s; }
+.wc:hover .wtag { color: var(--accent); border-color: var(--accent); }
+.drive-link { display: inline-flex; align-items: center; gap: 12px; margin-top: 36px; font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent); padding-bottom: 4px; transition: gap 0.3s; }
+.drive-link:hover { gap: 22px; }
+
+/* MARQUEE */
+#brands { background: var(--bg2); border-top: 1px solid var(--border); padding: 80px 0; }
+.marquee-outer { overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 36px 0; }
+.marquee-inner { display: flex; gap: 72px; animation: scroll 16s linear infinite; width: max-content; }
+@keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.brand-name { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; color: var(--grey); white-space: nowrap; }
+.brand-name .dot { color: var(--accent); }
+
+/* CONTACT */
+#contact { background: var(--bg); border-top: 1px solid var(--border); min-height: 80vh; display: flex; flex-direction: column; justify-content: center; }
+.contact-head { font-size: clamp(50px, 9vw, 104px); font-weight: 800; line-height: 0.93; letter-spacing: -3px; margin-bottom: 56px; }
+.contact-head em { font-family: 'Playfair Display', serif; font-style: italic; color: var(--grey2); }
+.contact-head span { color: var(--accent); }
+.contact-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+.ci { background: var(--bg); padding: 30px 26px; text-decoration: none; color: var(--white); transition: background 0.3s; display: block; }
+.ci:hover { background: var(--card); }
+.ci .cil { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 3px; color: var(--grey); text-transform: uppercase; margin-bottom: 10px; }
+.ci .civ { font-size: 15px; font-weight: 700; }
+.ci:hover .civ { color: var(--accent); }
+
+footer { padding: 28px 56px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.fc { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--grey); letter-spacing: 1px; }
+.fc span { color: var(--accent); }
+
+.reveal { opacity: 0; transform: translateY(48px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 768px) {
+  nav, nav.scrolled { padding: 20px 24px; }
+  .nav-links { display: none; }
+  section { padding: 80px 24px; }
+  #hero { padding: 0 24px 64px; }
+  .side-text, .hero-watermark { display: none; }
+  .hero-foot { flex-direction: column; gap: 28px; align-items: flex-start; }
+  .about-wrap, .skills-wrap { grid-template-columns: 1fr; gap: 48px; }
+  .tools-wrap { grid-template-columns: 1fr 1fr; }
+  .work-wrap { grid-template-columns: 1fr; }
+  .contact-row { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 10px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<nav id="nav">
+  <div class="nav-logo">AD<span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-watermark">ANAND</div>
+  <div class="side-text">Scroll Down</div>
+  <p class="hero-tag">AI Video Creator · Digital Marketer · Kerala, India</p>
+  <h1 class="hero-name">
+    ANAND NS
+    <em>Branding Manager & AI Filmmaker</em>
+  </h1>
+  <div class="hero-foot">
+    <p class="hero-desc">
+      <strong>Branding Manager @ Evio Business Solution.</strong><br>
+      Founder of <strong>Upskill with Evio</strong> — an AI filmmaking academy. I make AI-generated content that doesn't just look cinematic — it converts.
+    </p>
+    <a href="#work" class="cta-btn">
+      See My Work
+      <span class="arr">→</span>
+    </a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="s-label reveal">01 — About</div>
+  <div class="about-wrap">
+    <div class="about-body reveal">
+      <h2 class="s-title">Who I<br><em>Actually</em><br><span>Am.</span></h2>
+      <p>I'm a <strong>Branding Manager, AI Video Creator, and Digital Marketer</strong> from Kozhikode, Kerala. I don't separate creativity from strategy — every piece of content I make is built to do something.</p>
+      <p>Currently at <strong>Evio Business Solution</strong>, running campaigns for education, healthcare, and SaaS brands. Founder of <strong>Upskill with Evio</strong> — an AI filmmaking academy. Clients across Kerala and UAE.</p>
+      <p>My edge: I know the tools deeper than most, and I understand why things work — not just how to make them look good.</p>
+    </div>
+    <div class="stat-grid reveal">
+      <div class="stat"><div class="n">1<span>+</span></div><div class="l">Years Marketing</div></div>
+      <div class="stat"><div class="n">8<span>+</span></div><div class="l">Months AI Video</div></div>
+      <div class="stat"><div class="n">10<span>+</span></div><div class="l">Brands Worked</div></div>
+      <div class="stat"><div class="n">∞</div><div class="l">Prompts Written</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="s-label reveal">02 — Skills</div>
+  <div class="skills-wrap">
+    <div class="reveal">
+      <h2 class="s-title">What I<br><span>Do.</span></h2>
+      <p class="skills-note">A blend of creative production and performance marketing. I build from concept to conversion.</p>
+    </div>
+    <div class="skill-list reveal">
+      <div class="sk"><span class="sk-name">AI Video Production</span><span class="sk-tag">Kling · Luma · Sora</span></div>
+      <div class="sk"><span class="sk-name">Prompt Engineering</span><span class="sk-tag">Text · Image · Video</span></div>
+      <div class="sk"><span class="sk-name">Meta Ads & Campaigns</span><span class="sk-tag">Facebook · Instagram</span></div>
+      <div class="sk"><span class="sk-name">Social Media Management</span><span class="sk-tag">Strategy · Content</span></div>
+      <div class="sk"><span class="sk-name">Motion Graphics</span><span class="sk-tag">After Effects · CapCut</span></div>
+      <div class="sk"><span class="sk-name">Cinematic Video Editing</span><span class="sk-tag">Premiere · Resolve</span></div>
+      <div class="sk"><span class="sk-name">Brand Strategy</span><span class="sk-tag">Identity · Positioning</span></div>
+      <div class="sk"><span class="sk-name">AI Voice & Audio</span><span class="sk-tag">ElevenLabs · Suno</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+  <div class="s-label reveal">03 — Tools</div>
+  <h2 class="s-title reveal">My<br><span>Arsenal.</span></h2>
+  <div class="tools-wrap reveal">
+    <div class="tc hot"><span class="ic">🎬</span><div class="tn">Kling AI</div><div class="tt">AI Video · Primary</div></div>
+    <div class="tc hot"><span class="ic">🌊</span><div class="tn">Luma AI</div><div class="tt">Dream Machine</div></div>
+    <div class="tc hot"><span class="ic">⚡</span><div class="tn">Sora</div><div class="tt">OpenAI Video</div></div>
+    <div class="tc hot"><span class="ic">🎙️</span><div class="tn">ElevenLabs</div><div class="tt">AI Voice & Clone</div></div>
+    <div class="tc"><span class="ic">🎨</span><div class="tn">After Effects</div><div class="tt">Motion Graphics</div></div>
+    <div class="tc"><span class="ic">🎞️</span><div class="tn">Premiere Pro</div><div class="tt">Video Editing</div></div>
+    <div class="tc"><span class="ic">🖼️</span><div class="tn">Photoshop</div><div class="tt">Design · Compositing</div></div>
+    <div class="tc"><span class="ic">✂️</span><div class="tn">CapCut</div><div class="tt">Social Content</div></div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work">
+  <div class="s-label reveal">04 — Work</div>
+  <h2 class="s-title reveal">Project<br><span>Experience.</span></h2>
+  <div class="work-wrap reveal">
+    <div class="wc">
+      <div class="wn">01 / Education</div>
+      <div class="wt"><span>ShEEN</span> IAS Academy</div>
+      <div class="wd">Meta Ads campaigns, Malayalam poster content, HTML brochures, and campaign reporting for UPSC coaching institute in Kollam.</div>
+      <div class="wtag">Meta Ads · Content</div>
+    </div>
+    <div class="wc">
+      <div class="wn">02 / SaaS</div>
+      <div class="wt"><span>cWheels</span> Garage SaaS</div>
+      <div class="wd">Full AI video production — Kling AI prompt sets, interactive HTML dashboard, audio-synced animation JSON, SRT subtitles.</div>
+      <div class="wtag">AI Video · Production</div>
+    </div>
+    <div class="wc">
+      <div class="wn">03 / International</div>
+      <div class="wt"><span>Hayba</span> UAE</div>
+      <div class="wd">Emotional Instagram Reels concepts and multilingual ad copy for UAE business and family visa consultancy services.</div>
+      <div class="wtag">Instagram · UAE</div>
+    </div>
+    <div class="wc">
+      <div class="wn">04 / Healthcare</div>
+      <div class="wt">We R <span>Health</span></div>
+      <div class="wd">Kerala hospital advertising — social strategy, video content, and campaign management for health brand awareness.</div>
+      <div class="wtag">Healthcare · Social</div>
+    </div>
+    <div class="wc">
+      <div class="wn">05 / Mentorship</div>
+      <div class="wt">Lumino <span>Genius</span></div>
+      <div class="wd">AI video and marketing assets for ShEEN International's mentorship program — reels, posters, targeting strategy.</div>
+      <div class="wtag">AI Video · Branding</div>
+    </div>
+    <div class="wc">
+      <div class="wn">06 / Personal</div>
+      <div class="wt">Rockstar <span>Anand</span></div>
+      <div class="wd">Cinematic AI short film "Edge of the Universe" — full production with Kling AI. Script, prompts, edit sequence, overlays.</div>
+      <div class="wtag">Cinematic · Personal</div>
+    </div>
+  </div>
+  <a href="https://drive.google.com/drive/u/2/folders/1Nw8dpR5lOaTsOjslqosBMxSw0AOkIyMb" target="_blank" class="drive-link reveal">View Full Portfolio on Drive →</a>
+</section>
+
+<!-- BRANDS MARQUEE -->
+<section id="brands">
+  <div style="padding: 0 56px; margin-bottom: 40px;" class="reveal">
+    <div class="s-label" style="margin-bottom:0">05 — Clients & Brands</div>
+  </div>
+  <div class="marquee-outer">
+    <div class="marquee-inner">
+      <span class="brand-name">ShEEN IAS<span class="dot">.</span></span>
+      <span class="brand-name">cWheels<span class="dot">.</span></span>
+      <span class="brand-name">Hayba UAE<span class="dot">.</span></span>
+      <span class="brand-name">We R Health<span class="dot">.</span></span>
+      <span class="brand-name">Evio Business<span class="dot">.</span></span>
+      <span class="brand-name">27yOc<span class="dot">.</span></span>
+      <span class="brand-name">Lumino Genius<span class="dot">.</span></span>
+      <span class="brand-name">ShEEN Junior<span class="dot">.</span></span>
+      <span class="brand-name">Auro BharatInnov<span class="dot">.</span></span>
+      <span class="brand-name">ShEEN IAS<span class="dot">.</span></span>
+      <span class="brand-name">cWheels<span class="dot">.</span></span>
+      <span class="brand-name">Hayba UAE<span class="dot">.</span></span>
+      <span class="brand-name">We R Health<span class="dot">.</span></span>
+      <span class="brand-name">Evio Business<span class="dot">.</span></span>
+      <span class="brand-name">27yOc<span class="dot">.</span></span>
+      <span class="brand-name">Lumino Genius<span class="dot">.</span></span>
+      <span class="brand-name">ShEEN Junior<span class="dot">.</span></span>
+      <span class="brand-name">Auro BharatInnov<span class="dot">.</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="s-label reveal">06 — Contact</div>
+  <div class="contact-head reveal">
+    Let's Build<br>Something<br><em>Powerful</em><span>.</span>
+  </div>
+  <div class="contact-row reveal">
+    <a href="tel:+917994735003" class="ci">
+      <div class="cil">Phone</div>
+      <div class="civ">+91 7994 735 003</div>
+    </a>
+    <a href="mailto:anandnsdigitalmarketer@gmail.com" class="ci">
+      <div class="cil">Email</div>
+      <div class="civ">anandnsdigitalmarketer@gmail.com</div>
+    </a>
+    <a href="https://instagram.com/a___d_.ns" target="_blank" class="ci">
+      <div class="cil">Instagram</div>
+      <div class="civ">@a___d_.ns</div>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <span class="fc">© 2025 Anand NS. All rights reserved.</span>
+  <span class="fc">Built with <span>creativity</span> — not templates.</span>
+</footer>
+
+<script>
+const cur = document.getElementById('cur');
+const ring = document.getElementById('ring');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.left = mx+'px'; cur.style.top = my+'px';
+});
+(function animRing(){
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter', () => { cur.style.transform='translate(-50%,-50%) scale(2.5)'; ring.style.transform='translate(-50%,-50%) scale(1.6)'; ring.style.borderColor='rgba(200,255,0,0.7)'; });
+  el.addEventListener('mouseleave', () => { cur.style.transform='translate(-50%,-50%) scale(1)'; ring.style.transform='translate(-50%,-50%) scale(1)'; ring.style.borderColor='rgba(200,255,0,0.35)'; });
+});
+window.addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 50));
+const obs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); }), {threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
